@@ -5,40 +5,39 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-//создаем дата-класс для представления языка программирования
-data class ProgrLang(val name: String, val year: Int, val popularity: Int)
+data class Cities(val name: String, val population: Int, val oblast: String)
+
 class ItemViewModel : ViewModel() {
-    private var langList = mutableStateListOf( //создаем список из языков программирования
-        ProgrLang("Basic", 1964, 0),
-        ProgrLang("Pascal", 1975, 20),
-        ProgrLang("C", 1972, 30),
-        ProgrLang("C++", 1983, 40),
-        ProgrLang("C#", 2000, 50),
-        ProgrLang("Java", 1995, 100),
-        ProgrLang("Python", 1991, 70),
-        ProgrLang("JavaScript", 1995, 1),
-        ProgrLang("Kotlin", 2011, -100)
+    private var citiesList = mutableStateListOf(
+        Cities("Megion", 59730, "HMAO"),
+        Cities("Nizhnevartovsk", 293130, "HMAO"),
+        Cities("Langepas", 42713, "HMAO"),
+        Cities("Tyumen", 807271, "Tyumen Oblast"),
+        Cities("Moscow", 12655050, "Moscow Oblast"),
+        Cities("Saint-Petersburg", 5384342, "Leningrad Oblast"),
+        Cities("Yaroslavl", 601403, "Yaroslavl Oblast"),
+        Cities("Ekaterinburg", 1493749, "Sverdlovsk Oblast"),
+        Cities("Krasnodar", 1099344, "Krasnodar Krai")
     )
 
-    //добавляем объект, который будет отвечать за изменения в созданном списке
-    private val _langListFlow = MutableStateFlow(langList)
+    private val _citiesListFlow = MutableStateFlow(citiesList)
 
     //и геттер для него, который его возвращает
-    val langListFlow: StateFlow<List<ProgrLang>> get() = _langListFlow
-    fun clearList() { //метод для очистки списка, понадобится в лаб.раб.№5
-        langList.clear()
+    val citiesListFlow: StateFlow<List<Cities>> get() = _citiesListFlow
+
+    fun clearList() {
+        citiesList.clear()
     }
 
-    fun addLangToHead(lang: ProgrLang) { //метод для добавления нового языка в начало списка
-        langList.add(0, lang)
+    fun addCityToHead(city: Cities) {
+        citiesList.add(0, city)
     }
 
-    fun addLangToEnd(lang: ProgrLang) { //метод для добавления нового языка в конец списка
-        langList.add(lang)
+    fun addCityToEnd(city: Cities) {
+        citiesList.add(city)
     }
 
-    fun removeItem(item: ProgrLang) { //метод для удаления элемента из списка
-        val index = langList.indexOf(item)
-        langList.remove(langList[index])
+    fun removeItem(item: Cities) {
+        citiesList.remove(item)
     }
 }

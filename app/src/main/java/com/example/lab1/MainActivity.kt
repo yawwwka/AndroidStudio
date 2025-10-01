@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ListRow(item: ProgrLang) { //ф-ия для создания ряда с данными для LazyColumn
+fun ListRow(item: Cities) { //ф-ия для создания ряда с данными для LazyColumn
     Row( //создаем ряд с данными
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -86,13 +86,13 @@ fun ListRow(item: ProgrLang) { //ф-ия для создания ряда с д�
             modifier = Modifier.padding(start = 20.dp)
         )
         Text( // поле с текстом для года создания языка
-            text = item.popularity.toString() + "%", //берем год и преобразуем в строку
+            text = item.population.toString(), //берем год и преобразуем в строку
             fontSize = 20.sp, //устанавливаем размер шрифта
             modifier = Modifier.padding(10.dp), //добавляем отступ
             fontStyle = FontStyle.Italic //и делаем шрифт курсивом
         )
         Text( // поле с текстом для года создания языка
-            text = item.year.toString(), //берем год и преобразуем в строку
+            text = item.oblast.toString(), //берем год и преобразуем в строку
             fontSize = 20.sp, //устанавливаем размер шрифта
             modifier = Modifier.padding(10.dp), //добавляем отступ
             fontStyle = FontStyle.Italic //и делаем шрифт курсивом
@@ -103,14 +103,14 @@ fun ListRow(item: ProgrLang) { //ф-ия для создания ряда с д�
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
-    var langName by remember { //объект для работы с текстом, для названия языка
+    var cityName by remember { //объект для работы с текстом, для названия языка
         mutableStateOf("") //его начальное значение
     }//в функцию mutableStateOf() в качестве параметра передается отслеживаемое значение
-    var langYear by remember { //объект для работы с текстом, для года создания языка
+    var cityPopulation by remember { //объект для работы с текстом, для года создания языка
         mutableStateOf(0) //его начальное значение
     }
-    var langPopularity by remember {
-        mutableStateOf(0)
+    var cityOblast by remember {
+        mutableStateOf("")
     }
 
     val scope = rememberCoroutineScope() //объект для прокручивания списка при вставке нового эл-та
@@ -120,9 +120,9 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), //и добавляем отступы между эл-ми
     ) {
         TextField( //текстовое поле для ввода имени языка
-            value = langName, //связываем текст из поля с созданным ранее объектом
+            value = cityName, //связываем текст из поля с созданным ранее объектом
             onValueChange = { newText -> //обработчик ввода значений в поле
-                langName = newText //все изменения сохраняем в наш объект
+                cityName = newText //все изменения сохраняем в наш объект
             },
             textStyle = androidx.compose.ui.text.TextStyle( //объект для изменения стиля текста
                 fontSize = 20.sp //увеличиваем шрифт
@@ -135,10 +135,10 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
 //кнопки с весом 1 будет выделяться 1/5 от всей ширины ряда
         )
         TextField( //текстовое поле для ввода года создания языка
-            value = langYear.toString(), //связываем текст из поля с созданным ранее объектом
+            value = cityPopulation.toString(), //связываем текст из поля с созданным ранее объектом
             onValueChange = { newText -> //обработчик ввода значений в поле
 //т.к. newText (измененный текст) – это строка, а langYear – целое, то нужно преобразовывать
-                langYear = if (newText != "") newText.toInt() else 0 //в нужный формат
+                cityPopulation = if (newText != "") newText.toInt() else 0 //в нужный формат
             }, //с учетом возможной пустой строки
             textStyle = androidx.compose.ui.text.TextStyle( //объект для изменения стиля текста
                 fontSize = 20.sp //увеличиваем шрифт
@@ -149,9 +149,9 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
             modifier = Modifier.weight(2f) //назначаем вес поля
         )
         TextField(
-            value = langPopularity.toString(),
+            value = cityOblast.toString(),
             onValueChange = { newText ->
-                langPopularity = if (newText != "") newText.toInt() else 0
+                cityOblast = if (newText != "") newText else ""
             },
             textStyle = androidx.compose.ui.text.TextStyle(
                 fontSize = 20.sp
@@ -162,15 +162,15 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
         )
         Button( //кнопка для добавления нового языка
             onClick = { //при нажатии кнопки делаем отладочный вывод
-                println("added $langName $langYear $langPopularity")
+                println("added $cityName $cityPopulation $cityOblast")
                 //и добавляем в начало списка новый язык с нужными параметрами
-                model.addLangToHead(ProgrLang(langName, langYear, langPopularity))
+                model.addCityToHead(Cities(cityName, cityPopulation, cityOblast))
                 scope.launch {//прокручиваем список, чтобы был виден добавленный элемент
                     lazyListState.scrollToItem(0)
                 }
-                langName = "" //и очищаем поля
-                langYear = 0
-                langPopularity = 0
+                cityName = "" //и очищаем поля
+                cityPopulation = 0
+                cityOblast = ""
             },
             modifier = Modifier.weight(1f) //назначаем вес кнопки
         ) {
@@ -189,8 +189,8 @@ fun MakeList(viewModel: ItemViewModel, lazyListState: LazyListState) {
         state = lazyListState //состояние списка соотносим с переданным объектом
     ) {
         items(
-            items = viewModel.langListFlow.value,
-            key = { lang -> lang.name },
+            items = viewModel.citiesListFlow.value,
+            key = { city -> city.name },
             itemContent = { item ->
                 ListRow(item)
             }
