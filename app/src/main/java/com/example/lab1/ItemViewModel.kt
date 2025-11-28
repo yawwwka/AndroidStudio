@@ -6,18 +6,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 //создаем дата-класс для представления языка программирования
-data class ProgrLang(val name: String, val year: Int, val popularity: Int)
+data class ProgrLang(val name: String, val population: Int, val region: String, var picture: String = R.drawable.no_picture.toString())
+
 class ItemViewModel : ViewModel() {
-    private var langList = mutableStateListOf( //создаем список из языков программирования
-        ProgrLang("Basic", 1964, 0),
-        ProgrLang("Pascal", 1975, 20),
-        ProgrLang("C", 1972, 30),
-        ProgrLang("C++", 1983, 40),
-        ProgrLang("C#", 2000, 50),
-        ProgrLang("Java", 1995, 100),
-        ProgrLang("Python", 1991, 70),
-        ProgrLang("JavaScript", 1995, 1),
-        ProgrLang("Kotlin", 2011, -100)
+
+    private var langList = mutableStateListOf( //преподавателей
+        ProgrLang("Мегион", 52000, "Ханты-Мансийский автономный округ", R.drawable.megion.toString()),
+        ProgrLang("Нижневартовск", 275000, "Ханты-Мансийский автономный округ", R.drawable.nizhnevartovsk.toString()),
+        ProgrLang("Москва", 13000000, "Центральный федеральный округ", R.drawable.moscow.toString()),
+        ProgrLang("Стрежевой", 41000, "Томская область", R.drawable.strezhevoy.toString()),
+        ProgrLang("Сургут", 395000, "Ханты-Мансийский автономный округ", R.drawable.surgut.toString()),
+        ProgrLang("Тюмень", 847000, "Тюменская область", R.drawable.tumen.toString()),
+        ProgrLang("Казань", 1257000, "Татарстан", R.drawable.kazan.toString()),
+        ProgrLang("Уфа", 1140000, "Башкортостан", R.drawable.ufa.toString()),
+        ProgrLang("Орёл", 303000, "Орловская область", R.drawable.orel.toString())
     )
 
     //добавляем объект, который будет отвечать за изменения в созданном списке

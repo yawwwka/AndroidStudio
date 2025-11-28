@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Lab1</string>
+    <string name="Мегион">Расстояние - 30 км</string>
+    <string name="Нижневартовск">Расстояние - 0 км</string>
+    <string name="Москва">Расстояние - 2700 км</string>
+    <string name="Стрежевой">Расстояние - 450 км</string>
+    <string name="Сургут">Расстояние - 220 км</string>
+    <string name="Тюмень">Расстояние - 950 км</string>
+    <string name="Казань">Расстояние - 2100 км</string>
+    <string name="Уфа">Расстояние - 1900 км</string>
+    <string name="Орёл">Расстояние - 2800 км</string>
 </resources>

@@ -1,23 +1,31 @@
 package com.example.lab1
 
+import android.content.Context
+import android.content.res.Resources
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,47 +82,101 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ListRow(item: ProgrLang) { //ф-ия для создания ряда с данными для LazyColumn
-    Row( //создаем ряд с данными
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .wrapContentHeight()
-            .fillMaxWidth()
-            .border(BorderStroke(2.dp, Color.Blue)) //синяя граница для каждого эл-та списка
+fun MakeAlertDialog(context: Context, dialogTitle: String, openDialog: MutableState<Boolean>) {
+//создаем переменную, в ней будет сохраняться текст, полученный из строковых ресурсов для выбранного языка
+    var strValue = remember{ mutableStateOf("") } //для получения значения строки из ресурсов
+//получаем id нужной строки из ресурсов через имя в dialogTitle
+    val strId = context.resources.getIdentifier(dialogTitle, "string", context.packageName)
+//секция try..catch нужна для обработки ошибки Resources.NotFoundException – отсутствие искомого ресурса
+    try{ //если такой ресурс есть (т.е. его id не равен 0), то берем само значение этого ресурса
+        if (strId != 0) strValue.value = context.getString(strId)
+    } catch (e: Resources.NotFoundException) {
+        //если произошла ошибка Resources.NotFoundException, то ничего не делаем
+    }
+    AlertDialog( // создаем AlertDialog
+        onDismissRequest = { openDialog.value = false },//действия при закрытии окна
+        title = { Text(text = dialogTitle) }, //заголовок окна
+        text = { Text(text = strValue.value, fontSize = 20.sp) },//содержимое окна
+        confirmButton = { //кнопка Ok, которая будет закрывать окно
+            Button(onClick = { openDialog.value = false })
+            { Text(text = "OK") }
+        }
+    )
+}
+
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ListRow(model: ProgrLang) {
+    val context = LocalContext.current
+    val openDialog = remember { mutableStateOf(false)} //по умолчанию – false, т.е. окно не вызвано
+    val langSelected = remember { mutableStateOf("") } // и переменная для сохранения названия языка
+    if (openDialog.value) //если дочернее окно (AlertDialog) вызвано
+        MakeAlertDialog(context, langSelected.value, openDialog) //то создаем его
+
+    Column(
+        modifier = Modifier.border(BorderStroke(2.dp, Color.Blue))
+            .combinedClickable(
+                onClick = {
+                    println("item = ${model.name}")
+                    langSelected.value = model.name //сохраняем имя языка, чтобы вставить в заголовок
+// AlertDialog
+                    Toast.makeText(context, "item = ${model.name}", Toast.LENGTH_LONG).show()
+                    openDialog.value = true //присваиваем признаку открытия дочернего окна true
+                },
+            )
     ) {
-        Text( // поле с текстом для названия языка
-            text = item.name, //берем имя языка
-            fontSize = 24.sp, //устанавливаем размер шрифта
-            fontWeight = FontWeight.SemiBold, //делаем текст жирным
-            //и добавляем отступ слева
-            modifier = Modifier.padding(start = 20.dp)
-        )
-        Text( // поле с текстом для года создания языка
-            text = item.popularity.toString() + "%", //берем год и преобразуем в строку
-            fontSize = 20.sp, //устанавливаем размер шрифта
-            modifier = Modifier.padding(10.dp), //добавляем отступ
-            fontStyle = FontStyle.Italic //и делаем шрифт курсивом
-        )
-        Text( // поле с текстом для года создания языка
-            text = item.year.toString(), //берем год и преобразуем в строку
-            fontSize = 20.sp, //устанавливаем размер шрифта
-            modifier = Modifier.padding(10.dp), //добавляем отступ
-            fontStyle = FontStyle.Italic //и делаем шрифт курсивом
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween, //для правильного расположения эл-ов
+//в данном случае они будут располагаться по краям ряда
+            modifier = Modifier
+                .wrapContentHeight()
+                .fillMaxWidth()
+        ) {
+            Column { //ряд для текстовых полей
+                Text(
+                    text = model.name,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 20.dp)
+                )
+                Text(
+                    text = model.population.toString(),
+                    fontSize = 20.sp,
+                    modifier = Modifier.padding(10.dp),
+                    fontStyle = FontStyle.Italic
+                )
+            }
+            Image(
+//нужен import androidx.compose.foundation.Image
+                painter = painterResource(id = model.picture.toInt()), //указываем источник изображения
+                contentDescription = "", //можно вставить описание изображения
+                contentScale = ContentScale.Fit, //параметры масштабирования изображения
+                modifier = Modifier.size(90.dp)
+            )
+        }
+        Text(
+            text = model.region,
+            fontSize = 15.sp,
+            modifier = Modifier.padding(10.dp),
+            fontStyle = FontStyle.Italic
         )
     }
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
-    var langName by remember { //объект для работы с текстом, для названия языка
+    var cityName by remember { //объект для работы с текстом, для названия языка
         mutableStateOf("") //его начальное значение
     }//в функцию mutableStateOf() в качестве параметра передается отслеживаемое значение
-    var langYear by remember { //объект для работы с текстом, для года создания языка
+    var cityPopulation by remember { //объект для работы с текстом, для года создания языка
         mutableStateOf(0) //его начальное значение
     }
-    var langPopularity by remember {
-        mutableStateOf(0)
+    var cityRegion by remember {
+        mutableStateOf("")
     }
 
     val scope = rememberCoroutineScope() //объект для прокручивания списка при вставке нового эл-та
@@ -120,14 +186,14 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), //и добавляем отступы между эл-ми
     ) {
         TextField( //текстовое поле для ввода имени языка
-            value = langName, //связываем текст из поля с созданным ранее объектом
+            value = cityName, //связываем текст из поля с созданным ранее объектом
             onValueChange = { newText -> //обработчик ввода значений в поле
-                langName = newText //все изменения сохраняем в наш объект
+                cityName = newText //все изменения сохраняем в наш объект
             },
             textStyle = androidx.compose.ui.text.TextStyle( //объект для изменения стиля текста
                 fontSize = 20.sp //увеличиваем шрифт
             ),
-            label = { Text("Название") }, //это надпись в текстовом поле
+            label = { Text("Название города: ") }, //это надпись в текстовом поле
             modifier = Modifier.weight(2f)//это вес колонки.Нужен для распределения долей в ряду.
 //Контейнер Row позволяет назначить вложенным компонентам ширину в соответствии с их весом.
 //Поэтому полям с данными назначаем вес 2, кнопке вес 1, получается сумма
@@ -135,42 +201,42 @@ fun MakeInputPart(model: ItemViewModel, lazyListState: LazyListState) {
 //кнопки с весом 1 будет выделяться 1/5 от всей ширины ряда
         )
         TextField( //текстовое поле для ввода года создания языка
-            value = langYear.toString(), //связываем текст из поля с созданным ранее объектом
+            value = cityPopulation.toString(), //связываем текст из поля с созданным ранее объектом
             onValueChange = { newText -> //обработчик ввода значений в поле
 //т.к. newText (измененный текст) – это строка, а langYear – целое, то нужно преобразовывать
-                langYear = if (newText != "") newText.toInt() else 0 //в нужный формат
+                cityPopulation = if (newText != "") newText.toInt() else 0 //в нужный формат
             }, //с учетом возможной пустой строки
             textStyle = androidx.compose.ui.text.TextStyle( //объект для изменения стиля текста
                 fontSize = 20.sp //увеличиваем шрифт
             ),
 //и меняем тип допустимых символов для ввода – только цифры
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text("Год создания") },
+            label = { Text("Население: ") },
             modifier = Modifier.weight(2f) //назначаем вес поля
         )
         TextField(
-            value = langPopularity.toString(),
+            value = cityRegion,
             onValueChange = { newText ->
-                langPopularity = if (newText != "") newText.toInt() else 0
+                cityRegion = newText
             },
             textStyle = androidx.compose.ui.text.TextStyle(
                 fontSize = 20.sp
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text("Процент популярности") },
+            label = { Text("Область: ") },
             modifier = Modifier.weight(2f)
         )
         Button( //кнопка для добавления нового языка
             onClick = { //при нажатии кнопки делаем отладочный вывод
-                println("added $langName $langYear $langPopularity")
+                println("added $cityName $cityPopulation $cityRegion")
                 //и добавляем в начало списка новый язык с нужными параметрами
-                model.addLangToHead(ProgrLang(langName, langYear, langPopularity))
+                model.addLangToHead(ProgrLang(cityName, cityPopulation, cityRegion))
                 scope.launch {//прокручиваем список, чтобы был виден добавленный элемент
                     lazyListState.scrollToItem(0)
                 }
-                langName = "" //и очищаем поля
-                langYear = 0
-                langPopularity = 0
+                cityName = "" //и очищаем поля
+                cityPopulation = 0
+                cityRegion = ""
             },
             modifier = Modifier.weight(1f) //назначаем вес кнопки
         ) {
