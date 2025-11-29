@@ -4,9 +4,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.io.Serializable
 
 //создаем дата-класс для представления языка программирования
-data class ProgrLang(val name: String, val population: Int, val region: String, var picture: String = R.drawable.no_picture.toString())
+data class ProgrLang(val name: String, val population: Int, val region: String, var picture: String = R.drawable.no_picture.toString()) : Serializable
 
 class ItemViewModel : ViewModel() {
 

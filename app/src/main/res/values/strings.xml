@@ -9,4 +9,5 @@
     <string name="Казань">Расстояние - 2100 км</string>
     <string name="Уфа">Расстояние - 1900 км</string>
     <string name="Орёл">Расстояние - 2800 км</string>
+    <string name="title_activity_input">InputActivity</string>
 </resources>
